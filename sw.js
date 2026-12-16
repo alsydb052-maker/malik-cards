@@ -1,26 +1,26 @@
-const CACHE_NAME = 'malik-cards-v2.1.0';
+const CACHE_NAME = 'malik-cards-v2.2.0';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
   './manifest.json',
-  './css/styles.css',
-  './js/audio-map.js',
-  './js/sound.js',
-  './js/confetti.js',
-  './js/illustrations.js',
-  './js/cards-part1.js',
-  './js/cards-part2.js',
-  './js/app.js',
-  './assets/icon-192.png',
-  './assets/icon-512.png',
-  './audio/pack_0.json',
-  './audio/pack_1.json',
-  './audio/pack_2.json',
-  './audio/pack_3.json',
-  './audio/pack_4.json',
-  './audio/pack_5.json',
-  './audio/pack_6.json',
-  './audio/pack_7.json'
+  './styles.css',
+  './audio-map.js',
+  './sound.js',
+  './confetti.js',
+  './illustrations.js',
+  './cards-part1.js',
+  './cards-part2.js',
+  './app.js',
+  './icon-192.png',
+  './icon-512.png',
+  './pack_0.json',
+  './pack_1.json',
+  './pack_2.json',
+  './pack_3.json',
+  './pack_4.json',
+  './pack_5.json',
+  './pack_6.json',
+  './pack_7.json'
 ];
 
 self.addEventListener('install', (event) => {
