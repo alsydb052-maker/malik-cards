@@ -1,0 +1,28 @@
+{
+  "name": "كروت مالك التعليمية - 500 كارت ذكاء",
+  "short_name": "كروت مالك",
+  "description": "لعبة كروت تعليمية ممتعة للأطفال بعمر 3 سنوات لتنمية الذكاء والملاحظة والمهارات بأصوات تشجيع وهدايا",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "dir": "rtl",
+  "lang": "ar",
+  "background_color": "#FFF5FA",
+  "theme_color": "#EC4899",
+  "categories": ["education", "games", "kids"],
+  "icons": [
+    {
+      "src": "./assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

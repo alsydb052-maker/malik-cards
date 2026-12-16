@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#EC4899" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="كروت مالك" />
+  <meta name="description" content="تطبيق تعليمي ممتع للأطفال بعمر 3 سنوات يحتوي على 500 كارت ذكاء ومهارات مع أصوات تشجيع وهدايا" />
+  <title>كروت مالك التعليمية 🌟</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./assets/icon-192.png" />
+  <link rel="apple-touch-icon" href="./assets/icon-192.png" />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <div id="app" class="app-shell">
+    <!-- Top Bar -->
+    <header class="top-bar">
+      <div class="top-bar-right">
+        <button id="btn-home" class="icon-btn hidden" aria-label="الرئيسية" title="الرئيسية">
+          <span>🏠</span>
+        </button>
+        <div class="player-badge" id="player-badge">
+          <span class="avatar-cloud" id="header-mascot">☁️</span>
+          <div class="player-info">
+            <span class="player-name" id="child-name-display">بطلنا مالك</span>
+            <span class="player-sub" id="cards-solved-display">٠ / ٥٠٠ كارت</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="top-bar-left">
+        <button id="btn-gifts" class="pill-stat gift-stat" aria-label="غرفة الهدايا">
+          <span class="stat-icon">🎁</span>
+          <span id="gifts-count">٠</span>
+        </button>
+        <div class="pill-stat star-stat" aria-label="النجوم">
+          <span class="stat-icon">⭐</span>
+          <span id="stars-count">٠</span>
+        </div>
+        <button id="btn-sound" class="icon-btn" aria-label="الصوت" title="تشغيل/كتم الصوت">
+          <span id="sound-icon">🔊</span>
+        </button>
+        <button id="btn-settings" class="icon-btn settings-btn" aria-label="إعدادات الأهل" title="اضغط مطولاً لإعدادات الأهل">
+          <span>⚙️</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- HOME SCREEN -->
+    <main id="screen-home" class="screen active">
+      <!-- Install Banner (shown when installable or on mobile) -->
+      <div id="install-banner" class="install-banner hidden">
+        <div class="install-text">
+          <span class="install-emoji">📲</span>
+          <div>
+            <strong>ثبّت لعبة مالك على الهاتف!</strong>
+            <p id="install-hint-text">تعمل بدون إنترنت وتفتح مثل تطبيقات الموبايل تماماً</p>
+          </div>
+        </div>
+        <button id="btn-install-pwa" class="btn-install">تثبيت الآن</button>
+      </div>
+
+      <!-- Hero Welcome Card -->
+      <section class="hero-card">
+        <div class="hero-mascot-wrap" id="hero-mascot-tap">
+          <div class="mascot-bubble">أهلاً يا <span class="hero-child-name">مالك</span>! هيا نلعب! 🎉</div>
+          <div class="hero-cloud-svg" id="hero-cloud-container"></div>
+        </div>
+        <div class="hero-actions">
+          <button id="btn-quick-play" class="btn-primary-play">
+            <span class="play-sparkle">✨</span>
+            <span>العب الآن (أكمل رحلتك!)</span>
+            <span class="play-arrow">◀</span>
+          </button>
+          <button id="btn-random-play" class="btn-secondary-play">
+            <span>🎲</span>
+            <span>تحدي عشوائي ممتع</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Worlds Grid (10 Worlds x 50 Cards = 500 Cards) -->
+      <section class="worlds-section">
+        <div class="section-header">
+          <h2>🌍 عوالم التعلم (٥٠٠ كارت)</h2>
+          <span class="section-badge">اختر عالماً لتبدأ</span>
+        </div>
+        <div id="worlds-grid" class="worlds-grid"></div>
+      </section>
+    </main>
+
+    <!-- GAME SCREEN (The Flashcard UI inspired directly by the 14 uploaded cards) -->
+    <main id="screen-game" class="screen">
+      <div class="game-progress-bar-wrap">
+        <div class="round-progress-info">
+          <span id="world-title-pill" class="world-title-pill">عالم الذكاء</span>
+          <span class="round-gift-hint">الهدية القادمة بعد <strong id="next-gift-in">٥</strong> كروت 🎁</span>
+        </div>
+        <div class="round-dots" id="round-dots">
+          <span class="r-dot"></span>
+          <span class="r-dot"></span>
+          <span class="r-dot"></span>
+          <span class="r-dot"></span>
+          <span class="r-dot"></span>
+          <span class="r-gift">🎁</span>
+        </div>
+      </div>
+
+      <!-- The Dashed Flashcard matching the uploaded reference cards -->
+      <article class="flashcard" id="flashcard">
+        <div class="card-header-row">
+          <!-- Right in RTL: Cute cloud + Card Number pill -->
+          <div class="card-meta-right">
+            <div class="card-cloud-mini" id="card-mascot"></div>
+            <div class="card-number-pill" id="card-number-pill">كرت ١</div>
+          </div>
+
+          <!-- Center Question -->
+          <div class="card-question-wrap">
+            <h1 class="card-question" id="card-question">أي من هذه الأشياء نراه في <span class="q-highlight">السماء ليلاً</span>؟</h1>
+            <p class="card-instruction">اضغط على الصورة الصحيحة 👆</p>
+          </div>
+
+          <!-- Left in RTL: Pink Question/Speak Button + 3 Colored Stars -->
+          <div class="card-meta-left">
+            <button id="btn-speak-question" class="q-speak-btn" aria-label="اسمع السؤال" title="اسمع السؤال">
+              <span class="q-mark">؟</span>
+              <span class="q-speaker">🔊</span>
+            </button>
+            <div class="card-side-stars" id="card-side-stars" aria-hidden="true">
+              <span class="side-star s-yellow">★</span>
+              <span class="side-star s-pink">★</span>
+              <span class="side-star s-green">★</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4 Illustrated Options -->
+        <div class="options-grid" id="options-grid">
+          <!-- Populated dynamically -->
+        </div>
+
+        <!-- Card Footer Controls -->
+        <div class="card-footer-row">
+          <button id="btn-prev-card" class="nav-pill-btn">▶ السابق</button>
+          <span class="card-footer-brand">تطبيق <strong class="footer-child-name">مالك</strong> لتنمية المهارات ✨</span>
+          <button id="btn-skip-card" class="nav-pill-btn">التالي ◀</button>
+        </div>
+      </article>
+
+      <!-- Encouragement Toast Banner -->
+      <div id="feedback-banner" class="feedback-banner hidden" aria-live="polite">
+        <span id="feedback-emoji" class="feedback-emoji">🎉</span>
+        <span id="feedback-text" class="feedback-text">أحسنت يا مالك!</span>
+      </div>
+    </main>
+
+    <!-- GIFTS / STICKER ROOM SCREEN -->
+    <main id="screen-gifts" class="screen">
+      <div class="gifts-header-card">
+        <h2>🎁 غرفة هدايا وملصقات <span class="gifts-child-name">مالك</span></h2>
+        <p>كل ٥ كروت تحلها تفتح صندوق هدايا ومفاجآت جديدة! اضغط على أي هدية لتسمع صوتها!</p>
+        <div class="gifts-progress-pill">
+          جمعت <strong id="collected-gifts-num">٠</strong> من <strong id="total-gifts-num">٥٠</strong> هدية رائعة 🌟
+        </div>
+      </div>
+      <div id="gifts-grid" class="gifts-grid"></div>
+    </main>
+  </div>
+
+  <!-- CELEBRATION OVERLAY (Every 5 Cards: Interactive Gift Box & Balloons!) -->
+  <div id="celebration-modal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="celebration-card">
+      <div id="celeb-stage-box" class="celeb-stage">
+        <h2 class="celeb-title">يا سلام يا <span class="celeb-child-name">مالك</span>! 🏆</h2>
+        <p class="celeb-sub">لقد حللت ٥ كروت بنجاح! اضغط على الهدية ٣ مرات لتفتحها! 👇</p>
+        <button id="btn-gift-box" class="gift-box-btn" aria-label="افتح الهدية">
+          <span class="gift-box-emoji">🎁</span>
+          <span class="gift-tap-badge" id="gift-taps-left">اضغط (٣)</span>
+        </button>
+        <div class="balloon-row" id="balloon-row">
+          <button class="pop-balloon b-pink" data-color="#EC4899">🎈</button>
+          <button class="pop-balloon b-blue" data-color="#38BDF8">🎈</button>
+          <button class="pop-balloon b-gold" data-color="#FBBF24">🎈</button>
+        </div>
+      </div>
+
+      <div id="celeb-stage-reward" class="celeb-stage hidden">
+        <div class="reward-rays"></div>
+        <div class="reward-sticker-big" id="reward-sticker-emoji">🚀</div>
+        <h2 class="reward-title" id="reward-sticker-name">صاروخ الفضاء السريع!</h2>
+        <p class="reward-sub">أُضيفت الهدية إلى غرفة هدايا مالك 🎉</p>
+        <button id="btn-continue-after-gift" class="btn-primary-play">
+          <span>هيا نكمل اللعب! 🚀</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PARENT SETTINGS MODAL -->
+  <div id="settings-modal" class="modal-overlay hidden" role="dialog" aria-modal="true">
+    <div class="settings-card">
+      <div class="settings-header">
+        <h2>👨‍👩‍👦 ركن الأهل والإعدادات</h2>
+        <button id="btn-close-settings" class="close-modal-btn">✕</button>
+      </div>
+      <div class="settings-body">
+        <label class="setting-row">
+          <span>اسم الطفل (للتشجيع الشخصي):</span>
+          <input type="text" id="input-child-name" value="مالك" maxlength="20" />
+        </label>
+
+        <label class="setting-toggle">
+          <span>نطق السؤال تلقائياً عند ظهور الكارت</span>
+          <input type="checkbox" id="toggle-auto-speak" checked />
+        </label>
+
+        <label class="setting-toggle">
+          <span>المؤثرات الصوتية والفرقعة</span>
+          <input type="checkbox" id="toggle-sfx" checked />
+        </label>
+
+        <label class="setting-toggle">
+          <span>الاهتزاز الخفيف عند اللمس (للهاتف)</span>
+          <input type="checkbox" id="toggle-vibrate" checked />
+        </label>
+
+        <div class="setting-jump">
+          <span>الانتقال لكارت محدد (١ إلى ٥٠٠):</span>
+          <div class="jump-controls">
+            <input type="number" id="input-jump-card" min="1" max="500" value="1" />
+            <button id="btn-jump-card" class="btn-small">اذهب</button>
+          </div>
+        </div>
+
+        <div class="setting-install-guide">
+          <strong>📲 طريقة التثبيت على الهاتف:</strong>
+          <ul>
+            <li><strong>أندرويد (Chrome):</strong> افتح القائمة (⋮) ثم اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».</li>
+            <li><strong>آيفون (Safari):</strong> اضغط زر المشاركة (⬆️) ثم اختر «إضافة إلى الصفحة الرئيسية».</li>
+          </ul>
+        </div>
+
+        <button id="btn-reset-progress" class="btn-danger-outline">إعادة تصفير التقدم والنجوم</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="./js/audio-map.js"></script>
+  <script src="./js/sound.js"></script>
+  <script src="./js/confetti.js"></script>
+  <script src="./js/illustrations.js"></script>
+  <script src="./js/cards-part1.js"></script>
+  <script src="./js/cards-part2.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>
